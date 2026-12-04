@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+*.mp4
+demo/frames/
+*.log
+.DS_Store

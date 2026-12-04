@@ -1,0 +1,34 @@
+name: Gno Realm CI (Linux)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  gno-test:
+    name: gno test -v (Gno v1.8.0 / onyx-1)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Clone and build Gno v1.8.0 CLI
+        run: |
+          git clone --depth 1 --branch v1.8.0 https://github.com/gnolang/gno.git /tmp/gno
+          cd /tmp/gno
+          go build -o /tmp/gno-bin ./gnovm/cmd/gno
+          sudo mv /tmp/gno-bin /usr/local/bin/gno
+          gno version || true
+
+      - name: Run Gno Realm unit tests
+        run: |
+          cd realm
+          gno test -root-dir /tmp/gno -v .
